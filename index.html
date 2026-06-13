@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Material Search System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="#1a56db"/>
+            <path d="M7 9h14M7 14h10M7 19h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MaterialBase</span>
+          <span class="brand-tagline">Inventory Search System</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="record-badge" id="totalBadge">Loading…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Search Hero -->
+    <section class="search-hero">
+      <h1 class="hero-title">Find Any Material</h1>
+      <p class="hero-sub">Search by Material Number, Description, or Barcode (EAN/UPC)</p>
+
+      <div class="search-box-wrap">
+        <div class="search-input-group">
+          <span class="search-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="#6b7280" stroke-width="1.8"/>
+              <path d="M13.5 13.5L17 17" stroke="#6b7280" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="e.g. 100042  ·  Panadol  ·  6281234567890"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <button class="clear-btn" id="clearBtn" title="Clear search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 4l8 8M12 4l-8 8" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all">All Fields</button>
+          <button class="filter-tab" data-filter="material">Material #</button>
+          <button class="filter-tab" data-filter="description">Description</button>
+          <button class="filter-tab" data-filter="barcode">Barcode</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="statusBar">
+      <span id="statusText">Ready — enter a search term above</span>
+      <span id="resultCount" class="result-count"></span>
+    </div>
+
+    <!-- Results -->
+    <section class="results-section" id="resultsSection">
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <circle cx="28" cy="28" r="18" stroke="#d1d5db" stroke-width="2.5"/>
+            <path d="M41 41L54 54" stroke="#d1d5db" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M21 28h14M28 21v14" stroke="#d1d5db" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="empty-title">Start searching</p>
+        <p class="empty-desc">Type at least 2 characters to search across all 23,182 materials</p>
+      </div>
+
+      <!-- No results state -->
+      <div class="no-results" id="noResults" style="display:none">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <circle cx="28" cy="28" r="18" stroke="#fca5a5" stroke-width="2.5"/>
+            <path d="M41 41L54 54" stroke="#fca5a5" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M21 28h14" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="empty-title">No materials found</p>
+        <p class="empty-desc" id="noResultsDesc">Try a different search term or change the filter.</p>
+      </div>
+
+      <!-- Results grid -->
+      <div class="results-grid" id="resultsGrid"></div>
+
+      <!-- Load more -->
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+        <button class="load-more-btn" id="loadMoreBtn">
+          <span id="loadMoreLabel">Show more results</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Material Details</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M5 5l10 10M15 5l-10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="modalCloseBtn">Close</button>
+        <button class="btn-primary" id="copyBtn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3 11V3h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Copy Details
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader-wrap">
+      <div class="loader-ring"></div>
+      <p class="loader-text">Loading material database…</p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
